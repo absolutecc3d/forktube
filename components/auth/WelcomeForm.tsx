@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { accountErrorText, birthdateProblem, normalizeUsername } from "@/lib/accounts/validation";
+import { deleteFirebaseUser, signOutEverywhere } from "@/lib/firebase/client";
 import { createClient } from "@/lib/supabase/client";
 import { BirthdayFields, birthdayValue, emptyBirthday } from "./BirthdayFields";
 import { FieldNote, FormError, TextField } from "./fields";
@@ -42,7 +43,8 @@ export function WelcomeForm({ suggested, next }: { suggested: string; next: stri
     if (error) {
       if (error.message.includes("too_young")) {
         await supabase.rpc("delete_account");
-        await supabase.auth.signOut();
+        await deleteFirebaseUser();
+        await signOutEverywhere();
         setRefused(true);
         router.refresh();
         return;

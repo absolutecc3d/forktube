@@ -5,6 +5,7 @@ import { useState } from "react";
 import { removeAvatars } from "@/lib/accounts/avatar";
 import { removeBanners } from "@/lib/channels/banner";
 import { accountErrorText } from "@/lib/accounts/validation";
+import { deleteFirebaseUser, signOutEverywhere } from "@/lib/firebase/client";
 import { createClient } from "@/lib/supabase/client";
 
 /** Delete account, with a confirmation step: type your username. */
@@ -36,7 +37,8 @@ export function DeleteAccount({
       setBusy(false);
       return setError(accountErrorText(error.message));
     }
-    await supabase.auth.signOut();
+    await deleteFirebaseUser();
+    await signOutEverywhere();
     router.push("/");
     router.refresh();
   }

@@ -1,0 +1,7 @@
+# Not part of the website: the encoder worker and the server install files run
+# elsewhere, and the screenshots are only for the docs.
+worker
+ops
+shots
+tests
+supabase

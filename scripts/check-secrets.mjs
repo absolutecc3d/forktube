@@ -49,7 +49,7 @@ const patterns = [
         "(?!users\\.noreply\\.)(?!noreply\\.)[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}\\b",
       "i",
     ),
-    allow: (line) => /noreply@anthropic\.com|:\/\/[^/\s]*:[^/\s]*@|splitMention\(|@x\.com|@users\.noreply\.github\.com/.test(line),
+    allow: (line) => /noreply@anthropic\.com|:\/\/[^/\s]*:[^/\s]*@|splitMention\(|@x\.com|@users\.noreply\.github\.com|securetoken@system\.gserviceaccount\.com/.test(line),
   },
   {
     // Public IPv4 addresses (private ranges, loopback and the metadata

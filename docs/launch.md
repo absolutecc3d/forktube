@@ -44,13 +44,15 @@ Work through it top to bottom. Each step links to the full guide.
 
 - [ ] Create a project at [supabase.com](https://supabase.com/dashboard/projects).
 - [ ] Copy the project URL and the **publishable** key (Project settings, API keys).
-      For the encoder, also a **secret** key. The secret key goes in the app only
-      for Sign in with Yapin' (see [Yapin'](#yapin)).
+      For the encoder, also a **secret** key. The secret key goes in the app too, as
+      `SUPABASE_SERVICE_ROLE_KEY`, to start sessions after a Firebase or Yapin' sign in.
 - [ ] Switch on `pg_cron` under **Database > Extensions** (the hourly stats rollup
       and the trash purge use it).
+- [ ] Sign in is Firebase Authentication: follow [vercel-firebase.md](vercel-firebase.md)
+      (Firebase project, Email/Password and Google, authorized domains).
 - [ ] Authentication > URL Configuration: the site URL and
-      `https://<your domain>/auth/callback` as a redirect URL.
-- [ ] Optional: Google sign in (see [Accounts](features.md#accounts)).
+      `https://<your domain>/auth/callback` as a redirect URL (only Settings > Add an
+      email, for Sign in with Yapin' accounts, uses it).
 
 ### 2. Migrations, in order
 

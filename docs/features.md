@@ -52,32 +52,23 @@ run these files in order (each one is safe to run again):
 2. `supabase/migrations/002_profiles.sql`
 3. `supabase/migrations/003_avatars.sql`
 
-### 2. Tell Supabase where the site lives
+### 2. Set up Firebase sign in
 
-In [Authentication > URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration):
+Sign in is done by Firebase Authentication, the data stays in Supabase. Follow
+[`vercel-firebase.md`](vercel-firebase.md): create the Firebase project, switch on
+**Email/Password** and **Google** under Authentication > Sign-in method, add your
+domain to the authorized domains, and put the web app settings and
+`SUPABASE_SERVICE_ROLE_KEY` in the environment.
 
-- **Site URL**: your domain, for example `https://tube.example.com`
-- **Redirect URLs**: add `https://tube.example.com/auth/callback` and
-  `http://localhost:3000/auth/callback`
+After a Firebase sign in the server starts the Supabase session itself
+(`POST /api/auth/firebase`), matching the account by verified email.
 
-### 3. Switch on Google sign in
-
-1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials),
-   set up the OAuth consent screen, then **Create credentials > OAuth client ID >
-   Web application**.
-2. Under **Authorized redirect URIs**, paste:
-
-   ```
-   https://<project-ref>.supabase.co/auth/v1/callback
-   ```
-
-3. Copy the client ID and client secret.
-4. In Supabase open [Authentication > Providers > Google](https://supabase.com/dashboard/project/_/auth/providers),
-   switch it on, paste both values and save.
-
-The client secret stays in the Supabase dashboard. Never put it in this repository.
-
-Until Google is switched on, the Google button says so and email sign up still works.
+- Email sign up: the person opens the verification link Firebase mails, then signs in.
+  The username and birthday they typed ride along on that first sign in; people under 13
+  are refused by the database trigger.
+- Google sign in is a pop-up, with no Google Cloud console setup: Firebase does it.
+  New Google accounts confirm username and birthday on `/welcome`.
+- Sign in says "not set up" until the Firebase settings and the secret key are set.
 
 ## Channels
 

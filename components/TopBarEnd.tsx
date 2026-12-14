@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { getCurrentUser, toSessionUser } from "@/lib/auth";
+import { readFirebaseConfig } from "@/lib/firebase/env";
 import { evaluateAllFlags } from "@/lib/flags";
 import { readSupabaseConfig } from "@/lib/supabase/env";
 import { AvatarMenu } from "./AvatarMenu";
@@ -26,7 +27,7 @@ export async function TopBarEnd() {
 
   return (
     <>
-      <SessionProvider config={config} user={sessionUser} flags={flags} />
+      <SessionProvider config={config} firebase={readFirebaseConfig()} user={sessionUser} flags={flags} />
       {!config && <DbStatus />}
       {flags.upload && (
         <Link

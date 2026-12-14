@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { accountErrorText } from "@/lib/accounts/validation";
-import { createClient } from "@/lib/supabase/client";
+import { sendPasswordReset, signInWithEmail } from "@/lib/firebase/client";
 import { FormError, OrDivider, TextField } from "./fields";
 import { GoogleButton } from "./GoogleButton";
 import { YapinButton } from "./YapinButton";
@@ -15,20 +15,27 @@ export function LoginForm({ next, initialError, yapin = false }: { next: string;
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
+  const [note, setNote] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const supabase = createClient();
-    if (!supabase) return setError("database not connected");
     setBusy(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) {
+    setNote(null);
+    const result = await signInWithEmail(email.trim(), password);
+    if (!result.ok) {
       setBusy(false);
-      return setError(accountErrorText(error.message));
+      return setError(accountErrorText(result.error));
     }
-    router.push(next);
+    router.push(result.onboarded ? next : `/welcome?next=${encodeURIComponent(next)}`);
     router.refresh();
+  }
+
+  async function forgot() {
+    setError(null);
+    if (!email.trim()) return setError("Enter your email first, then choose Forgot password.");
+    await sendPasswordReset(email.trim());
+    setNote("If there is an account with that email, we sent a link to set a new password.");
   }
 
   return (
@@ -54,6 +61,14 @@ export function LoginForm({ next, initialError, yapin = false }: { next: string;
           onChange={(e) => setPassword(e.target.value)}
         />
         <FormError message={error} />
+        {note && (
+          <p role="status" className="text-[13px] text-text-2">
+            {note}
+          </p>
+        )}
+        <button type="button" onClick={forgot} className="-ml-2 rounded px-2 py-1 text-[14px] font-medium text-[var(--link)] hover:bg-hover">
+          Forgot password?
+        </button>
         <div className="flex items-center justify-between pt-4">
           <Link
             href={next === "/" ? "/signup" : `/signup?next=${encodeURIComponent(next)}`}

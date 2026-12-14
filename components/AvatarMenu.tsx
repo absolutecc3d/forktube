@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFlag, type SessionUser } from "@/lib/store/session";
-import { createClient } from "@/lib/supabase/client";
+import { signOutEverywhere } from "@/lib/firebase/client";
 import { Avatar } from "./Avatar";
 import { ChannelIcon, SettingsIcon, SignOutIcon } from "./icons";
 import { Menu, MenuDivider, MenuItem } from "./Menu";
@@ -15,7 +15,7 @@ export function AvatarMenu({ user, email }: { user: SessionUser; email: string |
   const channels = useFlag("channels");
 
   async function signOut() {
-    await createClient()?.auth.signOut();
+    await signOutEverywhere();
     router.push("/");
     router.refresh();
   }

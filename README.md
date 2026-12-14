@@ -108,8 +108,9 @@ The full setup, with your own database, uploads and a server, is below in
 - [Node.js 22](https://nodejs.org/) (with npm) and [git](https://git-scm.com/)
 - [ffmpeg](https://ffmpeg.org/download.html) for the demo, the encoder worker and
   some checks (not needed to just run the site)
-- For a real site: a free [Supabase](https://supabase.com/) project, and for
-  uploads a [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket
+- For a real site: a free [Supabase](https://supabase.com/) project, a free
+  [Firebase](https://firebase.google.com/) project (sign in), and for uploads a
+  [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket
 
 ### 1. Get the code and install
 
@@ -177,9 +178,10 @@ visitor.
    `npm run db:migrations -- --from 021 --apply "postgresql://..."`: a later file
    can change what an earlier one made, so the whole set is meant to run once.
    What each file adds is in [`supabase/migrations/README.md`](supabase/migrations/README.md).
-5. In [Authentication > URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration)
-   add `http://localhost:3000/auth/callback` to the redirect URLs (Google sign in
-   is optional, see [Accounts](#accounts)).
+5. Set up sign in with Firebase ([`docs/vercel-firebase.md`](docs/vercel-firebase.md)):
+   add the Firebase web app settings and `SUPABASE_SERVICE_ROLE_KEY` to `.env.local`,
+   switch on Email/Password and Google in Firebase, and add `localhost` to its
+   authorized domains (it is there by default).
 6. Restart `npm run dev`, sign up, then make yourself an admin in the SQL editor:
 
    ```sql
@@ -222,7 +224,8 @@ flag panel and switch each one to **Off**, **Me** or **Everyone**. More in
 
 [`docs/launch.md`](docs/launch.md) is the full self hosting checklist (domains,
 the servers, every setting, the flags) and [`ops/app/README.md`](ops/app/README.md)
-puts the Docker image on a server.
+puts the Docker image on a server. To host on Vercel with Firebase sign in, follow
+[`docs/vercel-firebase.md`](docs/vercel-firebase.md).
 
 ### Checks
 
@@ -242,6 +245,7 @@ list, with the screenshot scripts, is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - How each feature works and how to set it up: [`docs/features.md`](docs/features.md)
 - Launch checklist, flags cheat sheet, demo script and the Yapin' setup: [`docs/launch.md`](docs/launch.md)
+- Host it on Vercel with Firebase sign in: [`docs/vercel-firebase.md`](docs/vercel-firebase.md)
 - Put it on a server: [`ops/app/README.md`](ops/app/README.md)
 - Set up the encoder: [`ops/encoder/README.md`](ops/encoder/README.md)
 - Database changes: [`supabase/migrations/README.md`](supabase/migrations/README.md)

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
   PASSWORD_MIN,
@@ -9,7 +8,7 @@ import {
   birthdateProblem,
   normalizeUsername,
 } from "@/lib/accounts/validation";
-import { createClient } from "@/lib/supabase/client";
+import { signUpWithEmail } from "@/lib/firebase/client";
 import { BirthdayFields, birthdayValue, emptyBirthday } from "./BirthdayFields";
 import { FieldNote, FormError, OrDivider, TextField } from "./fields";
 import { GoogleButton } from "./GoogleButton";
@@ -17,7 +16,6 @@ import { YapinButton } from "./YapinButton";
 import { useUsernameCheck, usernameNote } from "./useUsernameCheck";
 
 export function SignupForm({ next, yapin = false }: { next: string; yapin?: boolean }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -39,45 +37,23 @@ export function SignupForm({ next, yapin = false }: { next: string; yapin?: bool
     const problem = birthdateProblem(birthdate);
     if (problem) return setError(accountErrorText(problem));
 
-    const supabase = createClient();
-    if (!supabase) return setError("database not connected");
     setBusy(true);
 
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        // The database trigger reads these and refuses under 13 right away.
-        data: { username: name, birthdate },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
-    });
-    if (error) {
-      setBusy(false);
-      return setError(accountErrorText(error.message));
-    }
-
-    if (!data.session) {
-      // Email confirmation is on: finish on /welcome after the link is opened.
-      setBusy(false);
-      return setSentTo(email.trim());
-    }
-
-    const { error: rpcError } = await supabase.rpc("complete_signup", { username: name, birthdate });
-    if (rpcError) {
-      router.push(`/welcome?next=${encodeURIComponent(next)}`);
-    } else {
-      router.push(next);
-    }
-    router.refresh();
+    // Firebase sends the confirm link. The first sign in after it is opened
+    // makes the account (the username and birthday ride along, and the
+    // database trigger refuses under 13 right away).
+    const result = await signUpWithEmail(email.trim(), password, { username: name, birthdate });
+    setBusy(false);
+    if (!result.ok) return setError(accountErrorText(result.error));
+    setSentTo(email.trim());
   }
 
   if (sentTo) {
     return (
       <div className="space-y-4 text-[14px] leading-5 text-text">
         <p>
-          We sent a link to <strong>{sentTo}</strong>. Open it on this device to finish creating
-          your account.
+          We sent a link to <strong>{sentTo}</strong>. Open it on this device, then sign in to finish
+          creating your account.
         </p>
         <p className="text-text-2">No email after a few minutes? Check your spam folder.</p>
       </div>

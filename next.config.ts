@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 import { embedCsp } from "./lib/yapin/rules";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // The Docker image runs the standalone server. On Vercel the platform builds its own output.
+  output: process.env["VERCEL"] ? undefined : "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   env: {

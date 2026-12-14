@@ -1,32 +1,29 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { signInWithGoogle } from "@/lib/firebase/client";
 import { GoogleIcon } from "../icons";
 
 /**
- * Starts Google sign in through Supabase. Google sends people back to
- * Supabase, which sends them to /auth/callback on this site.
+ * Google sign in through Firebase Auth, in a pop-up window. When it is done
+ * the server swaps the Firebase token for the Supabase session.
  */
 export function GoogleButton({ label, next }: { label: string; next: string }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function start() {
-    const supabase = createClient();
-    if (!supabase) return setError("database not connected");
     setBusy(true);
     setError(null);
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
-    if (error) {
+    const result = await signInWithGoogle();
+    if (!result.ok) {
       setBusy(false);
-      setError(
-        /provider is not enabled/i.test(error.message)
-          ? "Google sign in is not switched on yet. Use email for now."
-          : error.message,
-      );
+      return setError(result.error || null);
     }
+    router.push(result.onboarded ? next : `/welcome?next=${encodeURIComponent(next)}`);
+    router.refresh();
   }
 
   return (
